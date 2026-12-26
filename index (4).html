@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solve the Rubik’s Cube, one layer at a time</title>
+<meta name="claude:search" content="An interactive beginner tutorial for solving a 3x3 Rubik's cube with the layer-by-layer method. Eight steps from white cross to the final yellow corner twist, each with algorithms, tips and a checklist. Progress is tracked on the page. It can translate itself into many languages. Also known as the beginner method or speedcube basics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--card:#fff;--ink:#14181f;--mute:#566074;--line:#d8dee8;--acc:#1f5eff;
+--w:#f4f4f4;--y:#ffd500;--r:#c41e3a;--o:#ff5800;--b:#0051ba;--g:#009b48;
+--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--card:#1a2029;--ink:#eef1f6;--mute:#9aa6ba;--line:#2b3442;--acc:#6b9bff}}
+:root[data-theme="dark"]{--bg:#10141b;--card:#1a2029;--ink:#eef1f6;--mute:#9aa6ba;--line:#2b3442;--acc:#6b9bff}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{max-width:720px;margin:0 auto;padding:36px 20px 8px}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;font-weight:800;margin:0 0 12px;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0 0 20px;max-width:56ch}
+.layers{display:flex;flex-direction:column;gap:5px;width:120px;margin:0 0 6px}
+.layers i{display:block;height:16px;border-radius:4px;background:var(--line);transition:background .2s}
+.layers i[data-on="1"]{background:var(--w);box-shadow:inset 0 0 0 2px var(--ink)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:720px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav a{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:15px}
+nav a[data-done="1"]{background:var(--g);border-color:var(--g);color:#fff}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:12px 20px 60px}
+.notes{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.notes p{margin:4px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:20px 0;overflow:hidden}
+.band{height:8px}
+.body{padding:18px 18px 20px}
+h2{margin:0 0 4px;font-size:1.5rem;line-height:1.2}
+.tag{color:var(--mute);margin:0 0 12px;font-size:.95rem}
+h3{font-size:1rem;margin:18px 0 6px}
+p{margin:6px 0}
+.alg{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
+.alg b{display:block;font-size:.9rem;margin-bottom:8px}
+.mv{display:flex;flex-wrap:wrap;gap:6px}
+.mv span{font:600 18px/1 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);min-width:38px;text-align:center}
+.mv span.p{border-color:var(--acc)}
+button{font:600 15px var(--font);cursor:pointer;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+.alg button{margin-top:10px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.chk label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--g)}
+.warn{border-left:4px solid var(--o);padding:4px 12px;margin:12px 0;background:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+footer{max-width:720px;margin:0 auto;padding:0 20px 40px;color:var(--mute)}
+.net{display:grid;grid-template-columns:repeat(12,var(--s,11px));gap:1px;width:max-content;max-width:100%;margin:12px 0}.net i{display:block;width:var(--s,11px);height:var(--s,11px)}.net i.s{box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);border-radius:2px}.net.big{--s:22px}.mvb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}.mvb button{padding:10px 0;font:600 16px ui-monospace,Menlo,Consolas,monospace}.mv span.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.net{--S:84px;display:flex;justify-content:center;align-items:center;width:100%;height:calc(var(--S)*2);margin:6px 0;perspective:800px}.net.big{--S:150px;height:calc(var(--S)*1.9)}.cube{width:var(--S);height:var(--S);position:relative;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(-35deg);transition:transform .7s}.cube.back{transform:rotateX(25deg) rotateY(145deg)}.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--S)*.04);padding:calc(var(--S)*.04);background:#0d1016;border-radius:calc(var(--S)*.06)}.face u{text-decoration:none;border-radius:14%;transition:background .25s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 -3px 6px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35)}.fF{transform:translateZ(calc(var(--S)/2))}.fB{transform:rotateY(180deg) translateZ(calc(var(--S)/2))}.fR{transform:rotateY(90deg) translateZ(calc(var(--S)/2))}.fL{transform:rotateY(-90deg) translateZ(calc(var(--S)/2))}.fU{transform:rotateX(90deg) translateZ(calc(var(--S)/2))}.fD{transform:rotateX(-90deg) translateZ(calc(var(--S)/2))}.cap{min-height:3em;margin:2px 0 8px;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:.95rem}
+.mv span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;padding:6px 8px;font-family:var(--font)}.mv span small{font:600 11px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}.mv span em{font-style:normal;font-size:26px;line-height:1.1}.mv span strong{font-size:12px;font-weight:600}.mv span.p small{color:#fff}
+.cube{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cube:active{cursor:grabbing}.net.big{--S:136px}
+.langbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.langbox select,.langbox input{font:600 15px var(--font);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}.lbox2{display:flex;gap:8px}.lbox2[hidden]{display:none}#lst{font-size:.9rem;color:var(--mute)}.net,.mv,.mvb{direction:ltr}[dir=rtl] ul{padding-left:0;padding-right:20px}[dir=rtl] .warn{border-left:0;border-right:4px solid var(--o)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f5eff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cube">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js')})}</script>
+</head>
+<body>
+<header>
+  <div class="langbox"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"></select><span class="lbox2" id="lo" hidden><input id="lin" placeholder="Type any language" aria-label="Type any language"><button class="go" id="lgo">Translate</button></span><span id="lst" role="status"></span></div>
+  <div class="layers" id="layers" aria-label="Layers solved"><i></i><i></i><i></i></div>
+  <h1>Solve the cube, one layer at a time</h1>
+  <p class="lead">Eight steps. Finish each one before starting the next, and the cube solves itself from the bottom up. Tap a step’s button when you’re done and the page keeps your progress.</p>
+</header>
+<nav><div class="in" id="nav" aria-label="Steps"></div></nav>
+<main>
+  <div class="notes">
+    <h2 style="font-size:1.2rem">Before you start</h2>
+    <p><b>Hold the cube with white on the bottom and yellow on top.</b> Keep it that way for every step except where told. The center pieces never move, so they tell you each face’s color.</p>
+    <p><b>How to read the moves.</b> Each box shows which side to turn (Right, Left, Top, Bottom, Front) and an arrow for the way the front edge of that side moves: ↑ up, ↓ down, ← left, → right. For the Front side, ↻ is clockwise and ↺ is counterclockwise. ×2 means turn it twice. The small letter (R, L, U…) is the short name used in other guides.</p>
+  </div>
+  <div class="notes"><h2 style="font-size:1.2rem">Try it on a cube</h2><p>Drag the cube with your finger to look at every side. Yellow is on top, green in front, orange on the right. Tap a move to turn the cube, or scramble it and practice the steps below.</p><div class="net big" id="free"></div><p class="cap">Tap a move below. This box tells you what it does.</p><div class="mvb" id="mvb"></div><div class="row"><button class="go" data-sc="1">Scramble</button><button data-fr="1">Solved cube</button><button data-v="1">Flip view</button><button data-vr="1">Reset view</button></div></div>
+  <div id="steps"></div>
+</main>
+<footer>
+  <p>Stuck? Go back to the last step you’re sure of and check its checklist. Slow and accurate beats fast.</p>
+  <button id="reset">Reset progress</button>
+</footer>
+<script>
+var STEPS=[
+{t:"White cross",tag:"Layer 1 · white edges",c:"var(--w)",L:0,
+ goal:"Four white edge pieces on the bottom, each matching the center of the side it touches.",
+ how:["Find a white edge in the top layer.","Turn U until its side color sits above the matching center.","Turn that face a half turn (F2 for the front) to drop the edge down.","If a white edge is stuck in the bottom or middle, turn its face to lift it to the top, then repeat."],
+ alg:[["Drop an edge into place","F2"]],
+ chk:["All four white edges are on the bottom face","Each edge’s side color matches the center above it"]},
+{t:"White corners",tag:"Layer 1 · white corners",c:"var(--w)",L:0,
+ goal:"The whole bottom layer is solved: white face complete and the first row of every side matches its center.",
+ how:["Find a white corner in the top layer.","Turn U until it sits directly above its slot, between its two side colors.","Repeat the algorithm below until the corner drops in with white facing down. It takes 1, 3 or 5 repeats.","A white corner stuck in the bottom in the wrong spot: do the algorithm once to pop it up, then place it again."],
+ alg:[["Insert a corner (front-right slot)","R U R′ U′"]],
+ chk:["The bottom face is all white","The bottom row of each side matches its center color"]},
+{t:"Middle layer",tag:"Layer 2 · four edges",c:"var(--b)",L:1,
+ goal:"The first two layers are complete.",
+ how:["Look for a top-layer edge with no yellow on it.","Turn U until its front color matches the center below it.","Look at its top color to decide: if it should go right, use the right algorithm. If left, use the left one.","An edge stuck in the middle in the wrong place: run either algorithm over it to kick it out, then solve it again."],
+ alg:[["Edge goes right","U R U′ R′ U′ F′ U F"],["Edge goes left","U′ L′ U L U F U′ F′"]],
+ chk:["No yellow is on any middle-layer edge","Each side’s first two rows are one solid color"]},
+{t:"Yellow cross",tag:"Layer 3 · top edges",c:"var(--y)",L:2,
+ goal:"A yellow plus sign on top. The corners can be anything.",
+ how:["Look at the yellow on top. You will see a dot, an L shape, or a line.","Dot: run the algorithm, then keep going from the L shape.","L shape: hold it in the back-left, with the arms pointing back and left.","Line: hold it left to right.","Repeat the algorithm until you have a cross."],
+ alg:[["Make the cross","F R U R′ U′ F′"]],
+ chk:["Four yellow edge stickers face up in a plus shape"]},
+{t:"Yellow edges",tag:"Layer 3 · edge position",c:"var(--y)",L:2,
+ goal:"Every yellow-cross edge matches the side center under it.",
+ how:["Turn U until at least two edges match their side centers.","Two matched edges next to each other: hold them at the back and right.","Two matched edges opposite each other: hold one at the back.","Run the algorithm, then check again. Repeat if needed."],
+ alg:[["Swap edges","R U R′ U R U2 R′"]],
+ chk:["All four top edges match the side colors below them"]},
+{t:"Place yellow corners",tag:"Layer 3 · corner position",c:"var(--y)",L:2,
+ goal:"All four top corners sit in the right spot. Their twist can still be wrong.",
+ how:["A corner is in the right spot when its three colors match the three faces around it, even if yellow doesn’t face up.","Hold a correct corner at the front-right-top.","If none is correct, run the algorithm once from any angle, then look again.","Run the algorithm until all four corners are placed."],
+ alg:[["Cycle corners","U R U′ L′ U R′ U′ L"]],
+ chk:["Each top corner’s colors match the three faces it touches"]},
+{t:"Twist yellow corners",tag:"Layer 3 · corner orientation",c:"var(--y)",L:2,
+ goal:"Yellow on top everywhere. The cube is solved.",
+ how:["Hold an unsolved corner at the front-right-top.","Repeat the algorithm until yellow faces up on that corner. The rest of the cube will look scrambled. That’s normal.","Do not rotate the cube during this step.","Turn only U to bring the next unsolved corner to the front-right-top, then repeat.","After the last corner, turn U until the sides line up."],
+ alg:[["Twist one corner","R′ D′ R D"]],
+ warn:"Keep the cube still during this step. If you rotate it, the corners you already fixed won’t come out right.",
+ chk:["All top stickers are yellow","Every face is one solid color"]}
+];
+var done={},nav=document.getElementById("nav"),box=document.getElementById("steps");
+function load(){try{done=JSON.parse(localStorage.getItem("lbl-done")||"{}")||{}}catch(e){done={}}}
+function save(){try{localStorage.setItem("lbl-done",JSON.stringify(done))}catch(e){}}
+var FN={R:'Right',L:'Left',U:'Top',D:'Bottom',F:'Front',B:'Back'},AR={R:['↑','↓'],L:['↓','↑'],U:['←','→'],D:['→','←'],F:['↻','↺'],B:['↺','↻']};
+function arr(m){return AR[m[0]][m[1]==="\u2032"?1:0]+(m[1]==='2'?'×2':'')}
+function mvs(s){return s.split(" ").map(function(m){return '<span><small>'+m+'</small><em>'+arr(m)+'</em><strong>'+FN[m[0]]+'</strong></span>'}).join("")}
+function build(){
+  STEPS.forEach(function(s,i){
+    var a=document.createElement("a");a.href="#step"+(i+1);a.textContent=i+1;a.id="n"+i;a.title=s.t;nav.appendChild(a);
+    var sec=document.createElement("section");sec.id="step"+(i+1);
+    var h='<div class="band" style="background:'+s.c+'"></div><div class="body"><h2>Step '+(i+1)+': '+s.t+'</h2><p class="tag">'+s.tag+'</p>';
+    h+='<p><b>Goal:</b> '+s.goal+'</p><h3>What to do</h3><ul>'+s.how.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>';
+    s.alg.forEach(function(g,k){h+='<div class="alg"><b>'+g[0]+'</b><div class="mv">'+mvs(g[1])+'</div><div class="net"></div><p class="cap">Press play to watch it move by move. Drag the cube to see every side.</p><div class="row" style="margin-top:0"><button class="go" data-p="'+g[1]+'">Play on a solved cube</button><button data-rs="1">Reset</button><button data-c="'+g[1]+'">Copy moves</button></div></div>'});
+    if(s.warn)h+='<div class="warn">'+s.warn+'</div>';
+    h+='<h3>Check before moving on</h3><div class="chk">'+s.chk.map(function(x){return '<label><input type="checkbox"><span>'+x+'</span></label>'}).join("")+'</div>';
+    h+='<div class="row"><button class="go" data-d="'+i+'" aria-pressed="false">Mark step done</button></div></div>';
+    sec.innerHTML=h;box.appendChild(sec);
+  });
+}
+function paint(){
+  STEPS.forEach(function(s,i){
+    document.getElementById("n"+i).dataset.done=done[i]?"1":"0";
+    var b=document.querySelector('[data-d="'+i+'"]');b.setAttribute("aria-pressed",done[i]?"true":"false");b.textContent=done[i]?"Done. Tap to undo":"Mark step done";
+  });
+  var bars=document.querySelectorAll("#layers i");
+  var l=[done[0]&&done[1],done[2],done[3]&&done[4]&&done[5]&&done[6]];
+  bars.forEach(function(b,i){b.dataset.on=l[2-i]?"1":"0"});
+  bars[0].style.background=l[2]?"var(--y)":"";bars[1].style.background=l[1]?"var(--b)":"";
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.d!==undefined){var k=+t.dataset.d;done[k]=!done[k];save();paint()}
+  if(t.dataset.c){var txt=t.dataset.c;var ok=function(){t.textContent="Copied"};
+    try{navigator.clipboard.writeText(txt).then(ok,function(){t.textContent="Select and copy the moves above"})}catch(x){t.textContent="Select and copy the moves above"}
+    setTimeout(function(){t.textContent="Copy moves"},1600)}
+  if(t.id==="reset"){done={};save();paint()}
+});
+load();build();paint();
+var CB=(function(){
+var ORD='URFDLB',FO={U:0,R:9,F:18,D:27,L:36,B:45};
+function idx(f,x,y,z){var r=f==='U'?z+1:f==='D'?1-z:y+1,c=f==='B'?1-x:f==='R'?1-z:f==='L'?z+1:x+1;return FO[f]+r*3+c}
+var NRM={F:[0,0,1],B:[0,0,-1],R:[1,0,0],L:[-1,0,0],U:[0,-1,0],D:[0,1,0]},LET={},INFO=[];
+for(var f0 in NRM)LET[NRM[f0].join()]=f0;
+for(var x=-1;x<=1;x++)for(var y=-1;y<=1;y++)for(var z=-1;z<=1;z++)ORD.split('').forEach(function(f){var n=NRM[f];if(n[0]*x+n[1]*y+n[2]*z===1)INFO[idx(f,x,y,z)]=[f,x,y,z]});
+function rot(ax,deg){var c=Math.round(Math.cos(deg*Math.PI/180)),s=Math.round(Math.sin(deg*Math.PI/180));return ax===0?[[1,0,0],[0,c,-s],[0,s,c]]:ax===1?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]]}
+function mul(m,v){return m.map(function(r){return Math.round(r[0]*v[0]+r[1]*v[1]+r[2]*v[2])+0})}
+function inv(p){var q=[];for(var j=0;j<54;j++)q[p[j]]=j;return q}
+function comp(a,b){var c=[];for(var j=0;j<54;j++)c[j]=a[b[j]];return c}
+var ID=[];for(var i0=0;i0<54;i0++)ID[i0]=i0;
+var MV={R:[0,1,90],L:[0,-1,-90],U:[1,-1,-90],D:[1,1,90],F:[2,1,90],B:[2,-1,-90]},P={};
+ORD.split('').forEach(function(f){var d=MV[f],m=rot(d[0],d[2]),p=ID.slice();
+ for(var i=0;i<54;i++){var I=INFO[i],pos=[I[1],I[2],I[3]];if(pos[d[0]]!==d[1])continue;var np=mul(m,pos),nn=mul(m,NRM[I[0]]);p[idx(LET[nn.join()],np[0],np[1],np[2])]=i}
+ P[f]=p;P[f+"'"]=inv(p);P[f+'2']=comp(p,p)});
+var C={U:'#ffd500',D:'#f4f4f4',F:'#009b48',B:'#0051ba',R:'#ff5800',L:'#c41e3a'},POS={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]};
+function solved(){var a=[];ORD.split('').forEach(function(f){for(var i=0;i<9;i++)a.push(f)});return a}
+function draw(el){var s=el._s||(el._s=solved());if(!el.children.length)for(var i=0;i<108;i++)el.appendChild(document.createElement('i'));
+ var c=el.children;for(var i=0;i<108;i++){c[i].style.background='';c[i].className=''}
+ ORD.split('').forEach(function(f){var p=POS[f];for(var j=0;j<9;j++){var e=c[(p[0]+(j/3|0))*12+p[1]+j%3];e.style.background=C[s[FO[f]+j]];e.className='s'}})}
+function mv(el,t){var s=el._s||(el._s=solved()),o=[];for(var j=0;j<54;j++)o[j]=s[P[t][j]];el._s=o;draw(el)}
+function reset(el){clearInterval(el._t);el._s=solved();draw(el)}
+function clr(b){b.querySelectorAll('.mv span').forEach(function(c){c.className=''})}
+function play(b,alg){var net=b.querySelector('.net'),chips=b.querySelectorAll('.mv span'),tk=alg.replace(/\u2032/g,"'").split(' '),i=0;
+ reset(net);clr(b);net._t=setInterval(function(){clr(b);if(i>=tk.length){clearInterval(net._t);return}chips[i].className='p';mv(net,tk[i]);i++},650)}
+function draw(el){var s=el._s||(el._s=solved());
+ if(!el.firstChild){var h='<div class="cube">';ORD.split('').forEach(function(f){h+='<div class="face f'+f+'">'+'<u></u>'.repeat(9)+'</div>'});el.innerHTML=h+'</div>'}
+ var st=el.querySelectorAll('u');for(var i=0;i<54;i++)st[i].style.background=C[s[i]]}
+function say(t){var n={R:'right',L:'left',U:'top',D:'bottom',F:'front',B:'back'}[t[0]],q=t[1];return t.replace("'",'\u2032')+': turn the '+n+' face '+(q==='2'?'a half turn.':q==="'"?'a quarter turn counterclockwise.':'a quarter turn clockwise.')}
+function cap(el,m){var q=el.parentNode.querySelector('.cap');if(q)q.textContent=m}
+function mv(el,t){var s=el._s||(el._s=solved()),o=[];for(var j=0;j<54;j++)o[j]=s[P[t][j]];el._s=o;draw(el);cap(el,say(t))}
+function reset(el){clearInterval(el._t);el._s=solved();draw(el);cap(el,'Back to a solved cube.')}
+var free=document.getElementById('free'),mb=document.getElementById('mvb');
+function view(el,rx,ry,an){var c=el.firstChild;if(!c)return;el._rx=Math.max(-90,Math.min(90,rx));el._ry=ry;c.style.transition=an?'transform .6s':'none';c.style.transform='rotateX('+el._rx+'deg) rotateY('+el._ry+'deg)'}
+document.addEventListener('click',function(e){var t=e.target,r=free._rx==null?-25:free._rx,yy=free._ry==null?-35:free._ry;
+ if(t.dataset.v)view(free,-r,yy+180,true);
+ if(t.dataset.vr)view(free,-25,-35,true)});
+document.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest('.cube');if(!c)return;
+ var el=c.parentNode,x=e.clientX,y=e.clientY,rx=el._rx==null?-25:el._rx,ry=el._ry==null?-35:el._ry;
+ try{c.setPointerCapture(e.pointerId)}catch(x2){}
+ function drag(ev){view(el,rx-(ev.clientY-y)*.6,ry+(ev.clientX-x)*.6,false)}
+ function stop(){c.removeEventListener('pointermove',drag);c.removeEventListener('pointerup',stop);c.removeEventListener('pointercancel',stop)}
+ c.addEventListener('pointermove',drag);c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop)});
+function say(t){var f=t[0],q=t[1]==="'"?1:0,a=AR[f][q],d={'↑':'up','↓':'down','←':'to the left','→':'to the right','↻':'clockwise','↺':'counterclockwise'}[a];return t.replace("'",'\u2032')+' '+a+': '+T(t[1]==='2'?'Turn the {W} side twice (a half turn).':'Turn the {W} side '+d+'.').replace('{W}',T(FN[f]))}
+'U D L R F B'.split(' ').forEach(function(f){[f,f+"'"].forEach(function(t){var q=document.createElement('button');q.textContent=t.replace("'",'\u2032')+' '+AR[f][t.length>1?1:0];q.dataset.m=t;q.setAttribute('aria-label',t.length>1?f+' counterclockwise':f+' clockwise');mb.appendChild(q)})});
+document.querySelectorAll('.net').forEach(draw);
+document.addEventListener('click',function(e){var t=e.target,b=t.closest('.alg');
+ if(t.dataset.p)play(b,t.dataset.p);
+ if(t.dataset.rs){reset(b.querySelector('.net'));clr(b)}
+ if(t.dataset.m)mv(free,t.dataset.m);
+ if(t.dataset.fr)reset(free);
+ if(t.dataset.sc){reset(free);var A=['U','D','L','R','F','B'],S=["","'",'2'];for(var i=0;i<20;i++)mv(free,A[Math.random()*6|0]+S[Math.random()*3|0])}});
+})();
+var MAP=null,TM=0,RUN=0;
+function T(s){return MAP&&MAP[s]||s}
+function gs(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var TPL=['Turn the {W} side up.','Turn the {W} side down.','Turn the {W} side to the left.','Turn the {W} side to the right.','Turn the {W} side clockwise.','Turn the {W} side counterclockwise.','Turn the {W} side twice (a half turn).'];
+var DYN=['Done. Tap to undo','Mark step done','Copied','Copy moves','Select and copy the moves above','Back to a solved cube.','Right','Left','Top','Bottom','Front','Back'].concat(TPL);
+function ok(n){var p=n.parentNode;return p&&p.nodeType===1&&!/^(SCRIPT|STYLE|SMALL|EM|U|OPTION)$/.test(p.nodeName)&&!p.closest('.mvb,.langbox')&&(n._o!==undefined||/[A-Za-z]{2,}/.test(n.nodeValue))}
+function tn(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())if(ok(n))a.push(n);return a}
+var obs=new MutationObserver(function(){if(MAP){clearTimeout(TM);TM=setTimeout(tr,0)}});
+function tr(){obs.disconnect();tn().forEach(function(n){var v=n.nodeValue,s=(n._t!==undefined&&v===n._t)?n._o:v,k=s.trim(),t=MAP&&MAP[k],nv=t?s.replace(k,function(){return t}):s;n._o=s;n._t=nv;if(nv!==v)n.nodeValue=nv});obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+function keys(){var o={},a=[];tn().forEach(function(n){var s=(n._t!==undefined&&n.nodeValue===n._t)?n._o:n.nodeValue,k=s.trim();if(k&&!o[k]){o[k]=1;a.push(k)}});DYN.forEach(function(k){if(!o[k]){o[k]=1;a.push(k)}});return a}
+function dirOf(m){var s=Object.keys(m).slice(0,40).map(function(k){return m[k]}).join('');document.documentElement.dir=/[\u0590-\u08ff]/.test(s)?'rtl':'ltr'}
+async function go(name){
+ var st=document.getElementById('lst'),id=++RUN;
+ if(name==='English'){MAP=null;ss('lbl-lang','');document.documentElement.dir='ltr';tr();st.textContent='';return}
+ var m=null,c=gs('lbl-tr-'+name);if(c){try{m=JSON.parse(c)}catch(e){}}
+ if(m){MAP=m;ss('lbl-lang',name);dirOf(m);tr();st.textContent='';return}
+ var S=null;try{S=await claude.use('sample')}catch(e){}
+ if(id!==RUN)return;
+ if(!S){st.textContent='Translation is not available here.';return}
+ var ks=keys(),M={},n=25;MAP=M;
+ for(var i=0;i<ks.length;i+=n){
+  var ch=ks.slice(i,i+n),r;st.textContent='Translating '+Math.round(i/ks.length*100)+'%';
+  try{r=await S.json('Translate each string in this JSON array into '+name+'. Return only a JSON array of exactly '+ch.length+' strings in the same order. These are UI texts for a beginner Rubik’s cube tutorial. Some strings are pieces of one sentence, so make neighbours read smoothly together. Keep {W}, numbers, arrows and symbols as they are. Use simple everyday words. Translate Right, Left, Top, Bottom, Front and Back as the names of the cube’s sides.\n'+JSON.stringify(ch),{modelTier:'quick'})}
+  catch(e){if(id===RUN)st.textContent=(e&&e.code==='not_granted')?'Translation was not allowed.':'Translation stopped. Choose the language again to retry.';return}
+  if(id!==RUN)return;
+  if(Array.isArray(r)&&r.length===ch.length)ch.forEach(function(k,j){if(typeof r[j]==='string'&&r[j].trim())M[k]=r[j]});
+  dirOf(M);tr()}
+ ss('lbl-tr-'+name,JSON.stringify(M));ss('lbl-lang',name);st.textContent=''}
+var LG=[['English','English'],['Filipino (Tagalog)','Filipino'],['Cebuano','Cebuano'],['Spanish','Español'],['French','Français'],['German','Deutsch'],['Portuguese','Português'],['Italian','Italiano'],['Dutch','Nederlands'],['Polish','Polski'],['Russian','Русский'],['Turkish','Türkçe'],['Arabic','العربية'],['Hindi','हिन्दी'],['Bengali','বাংলা'],['Indonesian','Bahasa Indonesia'],['Vietnamese','Tiếng Việt'],['Thai','ไทย'],['Chinese (Simplified)','简体中文'],['Japanese','日本語'],['Korean','한국어']],
+sel=document.getElementById('lang'),lo=document.getElementById('lo'),lin=document.getElementById('lin');
+LG.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];sel.appendChild(o)});
+var oo=document.createElement('option');oo.value='__other';oo.textContent='Other language…';sel.appendChild(oo);
+sel.onchange=function(){if(sel.value==='__other'){lo.hidden=false;lin.focus()}else{lo.hidden=true;go(sel.value)}};
+document.getElementById('lgo').onclick=function(){var v=lin.value.trim();if(v)go(v)};
+lin.onkeydown=function(e){if(e.key==='Enter'){var v=lin.value.trim();if(v)go(v)}};
+var sv=gs('lbl-lang'),cm=sv&&gs('lbl-tr-'+sv);
+if(cm){try{MAP=JSON.parse(cm);if(LG.some(function(l){return l[0]===sv}))sel.value=sv;else{sel.value='__other';lo.hidden=false;lin.value=sv}dirOf(MAP)}catch(e){MAP=null}}
+tr();
+</script>
+</body>
+</html>
